@@ -1,0 +1,24 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      INDEX_DIR: /app/data/index
+    ports:
+      - "8000:8000"
+    volumes:
+      - index_data:/app/data/index
+    depends_on:
+      - qdrant
+
+volumes:
+  qdrant_data:
+  index_data:

@@ -1,0 +1,166 @@
+# Enterprise Agentic RAG
+
+[![CI](https://github.com/VIMALAN2023/enterprise-agentic-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/VIMALAN2023/enterprise-agentic-rag/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-agent-1C3C3C)
+![Qdrant](https://img.shields.io/badge/Qdrant-vector%20search-DC244C)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+A multilingual assistant that answers employee questions from company policy documents. **Every answer cites its sources, and when the documents don't contain the answer, it says so** instead of guessing.
+
+It's built as a LangGraph agent: it rewrites the question for search, runs hybrid keyword + vector search, reranks the results, retries with a different query when nothing relevant comes back, and checks every citation before returning an answer.
+
+> The documents describe **Northwind Robotics, a fictional company**: HR, travel, procurement, IT security and remote-work policies, plus one policy written in German.
+
+<!-- Add a screenshot or GIF of the UI here: docs/demo.gif -->
+
+## What it does
+
+```text
+Q: Combien de jours de télétravail par semaine ?
+A: Les employés occupant des postes de bureau peuvent travailler à distance jusqu'à
+   3 jours par semaine [S1]. Ils sont tenus d'être présents au bureau au moins
+   2 jours par semaine [S1].
+   Sources: [S1] remote-work-policy.md › Hybrid working
+
+Q: What is the maximum list price for an electric company car in Germany?
+A: For pure electric company cars in Germany, the maximum gross list price is
+   55,000 Euro [S1]. This is higher than the standard limit of 45,000 Euro [S1].
+   Sources: [S1] dienstwagen-richtlinie.md › Fahrzeugauswahl   (German source, English answer)
+
+Q: What is the CEO's salary?
+A: I'm sorry, but the documents do not contain information regarding the CEO's
+   salary; please contact HR for further assistance.        (2 retrieval attempts, refused)
+```
+
+## Results
+
+Measured with the evaluation suite in [`src/rag/evaluation`](src/rag/evaluation): 25 labelled questions, including 5 non-English questions, 1 cross-language question and 4 questions the documents can't answer.
+
+| Metric | Score | What it means |
+|---|---|---|
+| Retrieval recall | **100%** | The right document was in the search results for every answerable question |
+| Context precision | **100%** | Every passage passed to the model came from the right document |
+| Answer accuracy (LLM judge) | **95%** (20/21) | Answer contains the key facts of the reference answer |
+| Citation accuracy | **100%** | Every citation pointed to the correct document |
+| False refusal rate | **0%** | Never said "I don't know" when the answer was in the documents |
+| Out-of-scope refusal | **100%** (4/4) | Always refused questions the documents can't answer |
+| Latency p50 / p95 | **5.3 s / 19 s** | End to end, on the free Gemini tier |
+
+Model: `gemini-3.5-flash-lite` with Gemini embeddings. The one miss (`remote-02`) gave the right number of days but left out the approval requirement, which the judge counted as incomplete. Full per-question results: [`results/eval_report.md`](results/eval_report.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    Q([Question]) --> A[analyze<br/><sub>detect language,<br/>rewrite for search</sub>]
+    A --> R[retrieve<br/><sub>BM25 + vectors,<br/>RRF fusion</sub>]
+    R --> RR[rerank<br/><sub>LLM scores 0-10</sub>]
+    RR -->|relevant passages| G[generate<br/><sub>answer with<br/>citations</sub>]
+    RR -->|nothing relevant,<br/>attempts left| W[rewrite<br/><sub>different query</sub>]
+    W --> R
+    RR -->|nothing relevant,<br/>no attempts left| N([no answer])
+    G --> V[validate<br/><sub>check every<br/>citation</sub>]
+    V -->|valid| OK([answer + sources])
+    V -->|no valid citation| N
+```
+
+| Step | What happens |
+|---|---|
+| **Ingest** | Markdown, text and PDF files are split on headings first, then into ~900-character windows with overlap. Each chunk keeps its heading path (e.g. *Travel Policy › Hotels*), which is embedded with the text. |
+| **Analyze** | One LLM call detects the user's language, rewrites the question as an English search query, and prepares a "not found" message in the user's language. |
+| **Retrieve** | Dense search (Gemini embeddings in Qdrant) and BM25 keyword search run side by side, and their rankings are merged with reciprocal-rank fusion. |
+| **Rerank** | The LLM scores each of the 12 candidates from 0 to 10. Only passages scoring 6 or more are kept (top 5). The best score is the agent's confidence. |
+| **Fallback** | If no passage clears the bar, the agent writes a different query and searches again, once by default. If that also fails, it refuses. |
+| **Generate** | The answer is written in the user's language, using only the kept passages, with a `[S1]`-style citation after each sentence. |
+| **Validate** | Citations pointing at passages the model was never given are removed. An answer left with no valid citation becomes a refusal. |
+
+## Design decisions
+
+- **Hybrid search instead of vectors only.** Embeddings handle paraphrases and other languages ("congé" finds "leave"), but blur exact terms like policy names, amounts and codes. BM25 catches those. Reciprocal-rank fusion merges the two lists without calibrating their very different score scales.
+- **The reranker doubles as a confidence check.** Instead of a separate hallucination detector, the agent uses the reranker's best relevance score to decide between answering, retrying and refusing. That means no answer is ever generated from weak context.
+- **Rewrite before refusing.** A failed first search is often a vocabulary mismatch ("where can I sleep" vs "hotel"). One reworded retry recovers those questions; out-of-scope questions still end in a refusal.
+- **Citations are checked in code, not trusted.** The model must cite passage ids, and `validate` drops any id it wasn't given. "Cited but unsupported" can't reach the user.
+- **Cross-lingual by design.** Questions are rewritten to English for search, documents in any language are found through multilingual embeddings, and the answer comes back in the user's language. The German car policy answers English questions and vice versa.
+- **Provider behind an interface.** The agent only knows the `LLM` and `Embedder` protocols. Gemini lives in one file, with retries and a fallback chain across models, so an overloaded model doesn't fail the request. Tests use deterministic fakes and need no API key.
+
+## Quick start
+
+Needs Python 3.12+, [uv](https://docs.astral.sh/uv/) and a free [Gemini API key](https://aistudio.google.com).
+
+```bash
+git clone https://github.com/VIMALAN2023/enterprise-agentic-rag.git
+cd enterprise-agentic-rag
+cp .env.example .env          # then add your GOOGLE_API_KEY
+uv sync
+uv run rag-ingest             # chunk, embed and index data/docs
+uv run uvicorn rag.api:app    # open http://localhost:8000
+```
+
+Or with Docker (API + Qdrant server):
+
+```bash
+docker compose up --build
+```
+
+To use your own documents, put `.md`, `.txt` or `.pdf` files in `data/docs` and run `uv run rag-ingest` again.
+
+## API
+
+`POST /ask`
+
+```json
+{ "question": "Who approves a purchase of 30,000 euros?" }
+```
+
+```json
+{
+  "answer": "For a purchase of 30,000 euros ... approval is required from both the Department head and the Finance Director [S1]. Additionally, three quotes must be obtained [S1].",
+  "status": "answered",
+  "language": "en",
+  "confidence": 1.0,
+  "citations": [{ "id": "S1", "source": "procurement-policy.md", "section": "Approval thresholds", "snippet": "..." }],
+  "retrieval_attempts": 1,
+  "latency_ms": 4874,
+  "trace": [{ "step": "analyze", "ms": 5752, "language": "en", "query": "..." }, "..."]
+}
+```
+
+Every response includes a step-by-step `trace` (timings, rewritten queries, reranker scores, refusal reasons), so you can see why the agent answered or refused. `GET /health` reports the index size.
+
+## Testing and evaluation
+
+```bash
+uv run pytest            # 23 offline tests: chunking, fusion, agent routing, citations, API, fallback
+uv run rag-eval          # full evaluation against the live model, writes results/
+uv run rag-eval --limit 5
+```
+
+The agent tests drive the real LangGraph graph with a fake LLM, covering the happy path, the query-rewrite fallback, refusal when nothing relevant is found, rejection of made-up citations, and model fallback when the provider is overloaded. CI runs lint, the tests and a Docker build on every push.
+
+## Project structure
+
+```text
+src/rag/
+  agent.py          LangGraph state machine: nodes, routing, citation validation
+  retrieval.py      Qdrant + BM25 hybrid index, reciprocal-rank fusion
+  documents.py      loaders (md/txt/pdf) and heading-aware chunking
+  prompts.py        prompts and structured-output schemas for each step
+  llm.py            provider interfaces, Gemini client, retries, model fallback
+  api.py            FastAPI service and web UI
+  ingest.py         indexing CLI
+  evaluation/       labelled dataset, metrics, LLM judge, report writer
+data/docs/          the fictional company's policies
+tests/              offline tests with fake LLM and embedder
+```
+
+## Limitations
+
+- **Latency and quotas.** Each question makes 3–5 model calls. On the free Gemini tier that's about 5 s typically, with spikes when the API is overloaded, and full Flash models allow only ~20 requests a day, which is why the defaults use Flash-Lite. A paid tier, or moving reranking to a local cross-encoder, removes both limits.
+- **The LLM reranker** costs one model call per question. A cross-encoder such as `bge-reranker` would be cheaper at scale; the step is isolated, so it can be swapped.
+- **Single-turn**: no conversation memory yet. LangGraph checkpointers would add it.
+- **Access control** isn't modelled. A real deployment would filter retrieval by each user's document permissions.
+
+## License
+
+MIT

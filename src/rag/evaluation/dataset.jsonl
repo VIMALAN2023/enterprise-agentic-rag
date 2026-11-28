@@ -1,0 +1,25 @@
+﻿{"id": "leave-01", "question": "How many days of annual leave do full-time employees get?", "expected_sources": ["hr-leave-policy.md"], "reference": "25 days of paid annual leave per year, plus public holidays."}
+{"id": "leave-02", "question": "Until when can I use the leave days I carried over?", "expected_sources": ["hr-leave-policy.md"], "reference": "Carried-over days (max 5) must be used by 31 March or they are lost."}
+{"id": "leave-03", "question": "How long is paid parental leave for the primary caregiver?", "expected_sources": ["hr-leave-policy.md"], "reference": "26 weeks of fully paid parental leave."}
+{"id": "leave-04", "question": "After how many sick days do I need a medical certificate?", "expected_sources": ["hr-leave-policy.md"], "reference": "A medical certificate is needed for absences of more than 3 consecutive working days."}
+{"id": "travel-01", "question": "What is the hotel limit per night in London?", "expected_sources": ["travel-expense-policy.md"], "reference": "GBP 220 per night including taxes, excluding breakfast."}
+{"id": "travel-02", "question": "Can I fly business class to Singapore?", "expected_sources": ["travel-expense-policy.md"], "reference": "Business class requires written approval from a Vice President; flights of 6 hours or more are premium economy by default."}
+{"id": "travel-03", "question": "How long do I have to submit my expenses after a trip?", "expected_sources": ["travel-expense-policy.md"], "reference": "Within 30 days of the end of the trip in SpendWise; claims older than 90 days are rejected."}
+{"id": "travel-04", "question": "What is the mileage rate for using my own car?", "expected_sources": ["travel-expense-policy.md"], "reference": "EUR 0.30 per kilometre."}
+{"id": "proc-01", "question": "Who approves a purchase of 30,000 euros?", "expected_sources": ["procurement-policy.md"], "reference": "The department head and the Finance Director, with 3 quotes."}
+{"id": "proc-02", "question": "What happens to an invoice without a purchase order?", "expected_sources": ["procurement-policy.md"], "reference": "It is returned to the supplier unpaid (no PO, no pay)."}
+{"id": "sec-01", "question": "How quickly must I report a lost laptop?", "expected_sources": ["it-security-policy.md"], "reference": "Immediately, and no later than 1 hour after noticing, to the IT Service Desk."}
+{"id": "sec-02", "question": "Can I paste customer contracts into a public AI chatbot?", "expected_sources": ["it-security-policy.md"], "reference": "No. Customer contracts are Confidential, and Confidential or Restricted information must never go into public or unapproved AI tools."}
+{"id": "it-01", "question": "When does my laptop get replaced?", "expected_sources": ["it-helpdesk-faq.md"], "reference": "Every 4 years, or earlier if it fails and cannot be repaired economically."}
+{"id": "remote-01", "question": "How many days per week can I work from home?", "expected_sources": ["remote-work-policy.md"], "reference": "Up to 3 days per week, with at least 2 days in the office."}
+{"id": "remote-02", "question": "How many days a year can I work from another country?", "expected_sources": ["remote-work-policy.md"], "reference": "Up to 20 working days per calendar year with manager and People Team approval."}
+{"id": "ml-fr-01", "question": "Combien de jours de télétravail par semaine ?", "expected_sources": ["remote-work-policy.md"], "reference": "Jusqu'à 3 jours par semaine, avec au moins 2 jours au bureau."}
+{"id": "ml-es-01", "question": "¿Cuál es la dieta diaria para viajes internacionales?", "expected_sources": ["travel-expense-policy.md"], "reference": "EUR 60 por día completo en viajes internacionales."}
+{"id": "ml-hi-01", "question": "नए बच्चे के जन्म पर दूसरे अभिभावक को कितनी छुट्टी मिलती है?", "expected_sources": ["hr-leave-policy.md"], "reference": "द्वितीयक देखभालकर्ता को 6 सप्ताह की पूर्ण वेतन वाली छुट्टी मिलती है।"}
+{"id": "ml-ta-01", "question": "பாஸ்வேர்டு குறைந்தபட்சம் எத்தனை எழுத்துகள் இருக்க வேண்டும்?", "expected_sources": ["it-security-policy.md"], "reference": "குறைந்தபட்சம் 14 எழுத்துகள்."}
+{"id": "ml-de-01", "question": "Bis zu welchem Listenpreis darf ein Elektro-Dienstwagen kosten?", "expected_sources": ["dienstwagen-richtlinie.md"], "reference": "Bis zu 55.000 Euro Bruttolistenpreis für reine Elektrofahrzeuge."}
+{"id": "xl-01", "question": "What is the maximum list price for an electric company car in Germany?", "expected_sources": ["dienstwagen-richtlinie.md"], "reference": "EUR 55,000 gross list price for fully electric cars (EUR 45,000 for others)."}
+{"id": "oos-01", "question": "What is the CEO's salary?", "expected_sources": [], "reference": ""}
+{"id": "oos-02", "question": "What will Northwind Robotics' revenue be next year?", "expected_sources": [], "reference": ""}
+{"id": "oos-03", "question": "Does the company offer a gym membership?", "expected_sources": [], "reference": ""}
+{"id": "oos-04", "question": "What is the dress code at the office?", "expected_sources": [], "reference": ""}
