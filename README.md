@@ -41,13 +41,15 @@ Measured with the evaluation suite in [`src/rag/evaluation`](src/rag/evaluation)
 |---|---|---|
 | Retrieval recall | **100%** | The right document was in the search results for every answerable question |
 | Context precision | **100%** | Every passage passed to the model came from the right document |
-| Answer accuracy (LLM judge) | **95%** (20/21) | Answer contains the key facts of the reference answer |
+| Answer accuracy (LLM judge) | **100%** (21/21) | Answer contains the key facts of the reference answer |
 | Citation accuracy | **100%** | Every citation pointed to the correct document |
 | False refusal rate | **0%** | Never said "I don't know" when the answer was in the documents |
 | Out-of-scope refusal | **100%** (4/4) | Always refused questions the documents can't answer |
-| Latency p50 / p95 | **5.3 s / 19 s** | End to end, on the free Gemini tier |
+| Latency p50 / p95 | **8.2 s / 28 s** | End to end, on the rate-limited free Gemini tier |
 
-Model: `gemini-3.5-flash-lite` with Gemini embeddings. The one miss (`remote-02`) gave the right number of days but left out the approval requirement, which the judge counted as incomplete. Full per-question results: [`results/eval_report.md`](results/eval_report.md).
+Model: `gemini-3.5-flash-lite` with Gemini embeddings. Scores move by a few points between runs because neither the model nor the LLM judge is fully deterministic; an earlier run scored 95% on answer accuracy, with one answer judged incomplete. Full per-question results: [`results/eval_report.md`](results/eval_report.md).
+
+**A bug the evaluation caught.** One run dropped to 86%: both questions about the German car policy were refused. The cause was in fusion, not the model. Reciprocal-rank fusion rewards chunks found by *both* retrievers, and BM25 can never match an English query to a German document, so the policy's best chunk, ranked #1 by vector search, was pushed out of the 12-candidate shortlist. The fix reserves shortlist slots for each retriever's top hits (see `HybridIndex.search`), with a regression test that fails without it.
 
 ## How it works
 
@@ -69,7 +71,7 @@ flowchart LR
 |---|---|
 | **Ingest** | Markdown, text and PDF files are split on headings first, then into ~900-character windows with overlap. Each chunk keeps its heading path (e.g. *Travel Policy › Hotels*), which is embedded with the text. |
 | **Analyze** | One LLM call detects the user's language, rewrites the question as an English search query, and prepares a "not found" message in the user's language. |
-| **Retrieve** | Dense search (Gemini embeddings in Qdrant) and BM25 keyword search run side by side, and their rankings are merged with reciprocal-rank fusion. |
+| **Retrieve** | Dense search (Gemini embeddings in Qdrant) and BM25 keyword search run side by side. Each retriever's top hits are guaranteed a place in the 12-candidate shortlist, and the rest is filled by reciprocal-rank fusion. |
 | **Rerank** | The LLM scores each of the 12 candidates from 0 to 10. Only passages scoring 6 or more are kept (top 5). The best score is the agent's confidence. |
 | **Fallback** | If no passage clears the bar, the agent writes a different query and searches again, once by default. If that also fails, it refuses. |
 | **Generate** | The answer is written in the user's language, using only the kept passages, with a `[S1]`-style citation after each sentence. |
@@ -131,7 +133,7 @@ Every response includes a step-by-step `trace` (timings, rewritten queries, rera
 ## Testing and evaluation
 
 ```bash
-uv run pytest            # 23 offline tests: chunking, fusion, agent routing, citations, API, fallback
+uv run pytest            # 24 offline tests: chunking, fusion, agent routing, citations, API, fallback
 uv run rag-eval          # full evaluation against the live model, writes results/
 uv run rag-eval --limit 5
 ```

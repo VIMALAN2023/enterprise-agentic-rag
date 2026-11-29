@@ -112,8 +112,20 @@ class HybridIndex:
 
     def search(self, query: str, limit: int, rrf_k: int = 60) -> list[Hit]:
         pool = limit * 2  # over-fetch from each retriever so fusion has something to merge
-        fused = reciprocal_rank_fusion(
-            [self.dense_search(query, pool), self.keyword_search(query, pool)], k=rrf_k
-        )
-        best = sorted(fused.items(), key=lambda kv: kv[1], reverse=True)[:limit]
-        return [Hit(chunk=self._chunks[cid], score=score) for cid, score in best]
+        dense = self.dense_search(query, pool)
+        keyword = self.keyword_search(query, pool)
+        fused = reciprocal_rank_fusion([dense, keyword], k=rrf_k)
+
+        # Plain RRF favours chunks that appear in *both* lists, so a retriever's best hit can be
+        # pushed out of the candidates when the other retriever can't see it at all - e.g. a
+        # German document for an English query, which BM25 never matches. Reserve slots for each
+        # retriever's top hits, then fill the rest by fused score. The reranker decides the final
+        # order, so what matters here is that strong candidates make the shortlist.
+        quota = max(1, limit // 3)
+        selected = dict.fromkeys(dense[:quota] + keyword[:quota])
+        for cid in sorted(fused, key=fused.get, reverse=True):
+            if len(selected) >= limit:
+                break
+            selected.setdefault(cid)
+        ranked = sorted(selected, key=fused.get, reverse=True)
+        return [Hit(chunk=self._chunks[cid], score=fused[cid]) for cid in ranked]

@@ -24,6 +24,21 @@ def test_hybrid_search_returns_fused_hits(index):
     assert hits == sorted(hits, key=lambda h: h.score, reverse=True)
 
 
+def test_top_hit_of_one_retriever_is_kept_even_if_the_other_cannot_see_it(index, monkeypatch):
+    """Regression: a German document ranked #1 by dense search but invisible to BM25 used to be
+    pushed out of the shortlist by chunks that both retrievers ranked mediocrely."""
+    ids = list(index._chunks)
+    german_only = "dienstwagen-richtlinie.md#2"
+    shared = [i for i in ids if not i.startswith("dienstwagen")]
+    monkeypatch.setattr(index, "dense_search", lambda q, n: ([german_only] + shared)[:n])
+    # Both retrievers agree on the other chunks, so each of those gets two RRF contributions.
+    monkeypatch.setattr(index, "keyword_search", lambda q, n: shared[:n])
+
+    hits = index.search("company car price limit", limit=12)
+    assert len(hits) == 12
+    assert german_only in [h.chunk.id for h in hits]
+
+
 def test_index_persists_chunks_for_bm25(index, tmp_path):
     from qdrant_client import QdrantClient
 
