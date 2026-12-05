@@ -33,6 +33,10 @@
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
           padding: 18px 20px; margin-bottom: 16px; }
   .q { font-weight: 600; margin-bottom: 8px; }
+  .understood { color: var(--muted); font-size: 13px; font-style: italic; margin: -4px 0 8px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin: -16px 0 16px;
+         color: var(--muted); font-size: 13px; }
+  .bar button { background: none; color: var(--accent); padding: 4px 0; font-weight: 500; }
   .answer { white-space: pre-wrap; }
   .cite { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent);
           background: var(--accent-soft); border-radius: 5px; padding: 0 5px; margin: 0 1px;
@@ -52,16 +56,22 @@
 <main>
   <h1>Enterprise Agentic RAG</h1>
   <p class="sub">Ask the fictional company Northwind Robotics about its policies, in any language.
-    Every answer cites its sources, or says it doesn't know.</p>
+    Every answer cites its sources, or says it doesn't know. Ask follow-ups like "and in Paris?".</p>
 
   <form id="f">
     <input id="q" autocomplete="off" placeholder="e.g. How many days of parental leave do I get?" required minlength="3">
     <button id="go">Ask</button>
   </form>
   <div class="examples" id="ex"></div>
+  <div class="bar" id="bar" hidden>
+    <span id="turns"></span>
+    <button type="button" id="new">＋ New conversation</button>
+  </div>
   <div id="out"></div>
 </main>
 <script>
+let threadId = null;  // set by the first reply; sent back so follow-ups keep the context
+let turns = 0;
 const examples = [
   "What is the hotel limit per night in London?",
   "Combien de jours de télétravail par semaine ?",
@@ -73,7 +83,7 @@ const ex = document.getElementById("ex");
 for (const text of examples) {
   const b = document.createElement("button");
   b.type = "button"; b.textContent = text;
-  b.onclick = () => { document.getElementById("q").value = text; ask(text); };
+  b.onclick = () => ask(text);
   ex.appendChild(b);
 }
 
@@ -102,10 +112,17 @@ async function ask(question) {
   document.getElementById("out").prepend(card);
   try {
     const res = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-                                      body: JSON.stringify({ question }) });
+                                      body: JSON.stringify({ question, thread_id: threadId }) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || res.statusText);
+    threadId = data.thread_id;
+    turns += 1;
+    document.getElementById("bar").hidden = false;
+    document.getElementById("turns").textContent = `Conversation: ${turns} question${turns > 1 ? "s" : ""}`;
     body.remove();
+    if (data.standalone_question && data.standalone_question !== question) {
+      card.appendChild(el("div", "understood", "Understood as: " + data.standalone_question));
+    }
     card.appendChild(data.status === "answered" ? renderAnswer(data.answer) : el("div", "refused", data.answer));
 
     const meta = el("div", "meta");
@@ -141,7 +158,18 @@ async function ask(question) {
   }
 }
 
-document.getElementById("f").onsubmit = (e) => { e.preventDefault(); ask(document.getElementById("q").value.trim()); };
+document.getElementById("f").onsubmit = (e) => {
+  e.preventDefault();
+  const q = document.getElementById("q");
+  ask(q.value.trim());
+  q.value = "";
+};
+document.getElementById("new").onclick = () => {
+  threadId = null; turns = 0;
+  document.getElementById("out").innerHTML = "";
+  document.getElementById("bar").hidden = true;
+  document.getElementById("q").focus();
+};
 </script>
 </body>
 </html>

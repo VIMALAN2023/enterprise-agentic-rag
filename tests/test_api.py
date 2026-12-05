@@ -35,3 +35,13 @@ def test_ui_is_served(client):
     res = client.get("/")
     assert res.status_code == 200
     assert "Enterprise Agentic RAG" in res.text
+
+
+def test_follow_up_through_the_api(client):
+    question = "What is the hotel limit per night in London?"
+    first = client.post("/ask", json={"question": question}).json()
+    assert first["thread_id"]
+    follow_up = {"question": "And in Paris?", "thread_id": first["thread_id"]}
+    second = client.post("/ask", json=follow_up)
+    assert second.status_code == 200
+    assert second.json()["thread_id"] == first["thread_id"]

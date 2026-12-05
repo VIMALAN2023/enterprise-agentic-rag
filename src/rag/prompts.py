@@ -11,6 +11,11 @@ SYSTEM = (
 # ---- 1. Understand the question ----
 class QueryAnalysis(BaseModel):
     language: str = Field(description="ISO 639-1 code of the language the user wrote in")
+    standalone_question: str = Field(
+        default="",
+        description="The question rewritten to be understood without the conversation, in "
+        "the user's language. Identical to the question if it already stands alone",
+    )
     search_query: str = Field(
         description="Standalone English search query with the key terms and synonyms"
     )
@@ -22,10 +27,21 @@ class QueryAnalysis(BaseModel):
 
 ANALYZE = """Analyse the employee question below.
 - Detect the language it is written in.
-- Rewrite it as a concise English search query for an internal policy search engine. Keep
-  numbers, names and codes; add one or two useful synonyms.
-
+- If it is a follow-up to the conversation (e.g. "and for Paris?", "what about contractors?",
+  "who approves it?"), rewrite it as a standalone question that keeps the topic, names and
+  numbers it refers to. Otherwise keep it as it is.
+- Turn the standalone question into a concise English search query for an internal policy
+  search engine. Keep numbers, names and codes; add one or two useful synonyms.
+{history}
 Question: {question}"""
+
+
+def format_history(turns: list[tuple[str, str]]) -> str:
+    """Earlier (question, answer) pairs as a prompt block; empty when there are none."""
+    if not turns:
+        return ""
+    lines = [f"Q: {q}\nA: {a}" for q, a in turns]
+    return "\nConversation so far (oldest first):\n" + "\n\n".join(lines) + "\n"
 
 
 # ---- 2. Fallback: try different words ----

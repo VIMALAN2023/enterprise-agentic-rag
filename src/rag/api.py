@@ -25,6 +25,11 @@ _STATIC = Path(__file__).parent / "static"
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
+    thread_id: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Leave out to start a conversation; send the one from a reply to follow up",
+    )
 
 
 class CitationOut(BaseModel):
@@ -35,7 +40,9 @@ class CitationOut(BaseModel):
 
 
 class AskResponse(BaseModel):
+    thread_id: str
     question: str
+    standalone_question: str
     answer: str
     status: str
     language: str
@@ -74,7 +81,7 @@ def health(agent: AgentDep) -> dict:
 async def ask(body: AskRequest, agent: AgentDep) -> dict:
     try:
         # The agent makes blocking network calls; keep the event loop free.
-        result = await run_in_threadpool(agent.ask, body.question)
+        result = await run_in_threadpool(agent.ask, body.question, body.thread_id)
     except Exception as exc:
         log.exception("ask failed")
         raise HTTPException(status_code=502, detail=f"Model provider error: {exc}") from exc

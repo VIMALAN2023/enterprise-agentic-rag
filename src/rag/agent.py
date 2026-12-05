@@ -13,13 +13,19 @@ Design choices:
 - The generator must cite passage ids, and `validate` checks every cited id was actually
   provided. An answer with no valid citation is turned into a refusal, so the assistant never
   returns an unsupported claim.
+- Follow-ups: `analyze` sees the last few turns of the conversation (by `thread_id`) and
+  rewrites a follow-up such as "and for Paris?" into a standalone question. Every later step
+  works on that standalone question only, so retrieval and grounding stay the same.
 """
 
 from __future__ import annotations
 
 import operator
 import re
+import threading
 import time
+import uuid
+from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Annotated, Any, TypedDict
@@ -32,6 +38,8 @@ from rag.llm import LLM
 from rag.retrieval import Hit, HybridIndex
 
 _CITATION = re.compile(r"\[(S\d+)\]")
+MAX_HISTORY_TURNS = 4  # earlier turns shown to `analyze` for follow-ups
+MAX_THREADS = 1000  # conversations kept in memory; the least recently used is dropped
 
 
 @dataclass
@@ -44,6 +52,8 @@ class Citation:
 
 class AgentState(TypedDict, total=False):
     question: str
+    history: list[tuple[str, str]]  # earlier (question, answer) turns of this conversation
+    standalone: str  # the question rewritten to stand alone; what every later step uses
     language: str
     search_query: str
     no_answer_message: str
@@ -77,20 +87,31 @@ class RAGAgent:
         self.index = index
         self.settings = settings
         self.graph = self._build()
+        self._threads: OrderedDict[str, list[tuple[str, str]]] = OrderedDict()
+        self._lock = threading.Lock()
 
     # ---- nodes ----
     def analyze(self, state: AgentState) -> dict:
+        history = state.get("history") or []
         result = self.llm.generate_json(
-            prompts.ANALYZE.format(question=state["question"]),
+            prompts.ANALYZE.format(
+                question=state["question"], history=prompts.format_history(history)
+            ),
             prompts.QueryAnalysis,
             system=prompts.SYSTEM,
         )
+        standalone = result.standalone_question.strip() if history else ""
+        standalone = standalone or state["question"]
+        trace = {"language": result.language, "query": result.search_query}
+        if standalone != state["question"]:
+            trace["standalone"] = standalone
         return {
+            "standalone": standalone,
             "language": result.language.lower(),
             "search_query": result.search_query,
             "no_answer_message": result.no_answer_message,
             "attempts": 1,
-            "_trace": {"language": result.language, "query": result.search_query},
+            "_trace": trace,
         }
 
     def retrieve(self, state: AgentState) -> dict:
@@ -109,7 +130,7 @@ class RAGAgent:
             [(pid, _header(h), h.chunk.text) for pid, h in zip(ids, hits, strict=True)]
         )
         result = self.llm.generate_json(
-            prompts.RERANK.format(question=state["question"], passages=passages),
+            prompts.RERANK.format(question=state["standalone"], passages=passages),
             prompts.Rerank,
         )
         relevance = {s.id: max(0, min(10, s.relevance)) / 10 for s in result.scores}
@@ -130,7 +151,7 @@ class RAGAgent:
     def rewrite(self, state: AgentState) -> dict:
         result = self.llm.generate_json(
             prompts.REWRITE.format(
-                question=state["question"], previous_query=state["search_query"]
+                question=state["standalone"], previous_query=state["search_query"]
             ),
             prompts.QueryRewrite,
         )
@@ -146,7 +167,7 @@ class RAGAgent:
         )
         draft = self.llm.generate_json(
             prompts.GENERATE.format(
-                question=state["question"], language=state["language"], passages=passages
+                question=state["standalone"], language=state["language"], passages=passages
             ),
             prompts.GroundedAnswer,
             system=prompts.SYSTEM,
@@ -218,11 +239,19 @@ class RAGAgent:
         return g.compile()
 
     # ---- public API ----
-    def ask(self, question: str) -> dict[str, Any]:
+    def ask(self, question: str, thread_id: str | None = None) -> dict[str, Any]:
+        """Answer one question. Pass the `thread_id` from a previous reply to ask a follow-up."""
         start = time.perf_counter()
-        state = self.graph.invoke({"question": question, "trace": []})
+        thread_id = thread_id or uuid.uuid4().hex
+        with self._lock:
+            history = list(self._threads.get(thread_id, []))
+        state = self.graph.invoke({"question": question, "history": history, "trace": []})
+        # Store the standalone form, so a chain of follow-ups keeps its full meaning.
+        self._remember(thread_id, state.get("standalone", question), state["answer"])
         return {
+            "thread_id": thread_id,
             "question": question,
+            "standalone_question": state.get("standalone", question),
             "answer": state["answer"],
             "status": state["status"],
             "language": state.get("language", ""),
@@ -234,6 +263,14 @@ class RAGAgent:
             "latency_ms": round((time.perf_counter() - start) * 1000),
             "trace": state["trace"],
         }
+
+    def _remember(self, thread_id: str, question: str, answer: str) -> None:
+        with self._lock:
+            turns = self._threads.pop(thread_id, [])
+            turns.append((question, answer))
+            self._threads[thread_id] = turns[-MAX_HISTORY_TURNS:]
+            while len(self._threads) > MAX_THREADS:
+                self._threads.popitem(last=False)
 
 
 def _header(hit: Hit) -> str:

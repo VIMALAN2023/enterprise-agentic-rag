@@ -31,6 +31,18 @@ A: For pure electric company cars in Germany, the maximum gross list price is
 Q: What is the CEO's salary?
 A: I'm sorry, but the documents do not contain information regarding the CEO's
    salary; please contact HR for further assistance.        (2 retrieval attempts, refused)
+
+Q: What is the hotel limit per night in London?
+A: The maximum nightly rate for hotels in London, including taxes and excluding
+   breakfast, is GBP 220 [S1].
+Q: And in Paris?
+   understood as: "What is the hotel limit per night in Paris?"
+A: Paris is not specifically listed in the hotel rate table, so it falls under the
+   "Any other city" category, which has a maximum nightly rate of EUR 150 ... [S1]
+Q: Who approves exceptions to that?
+   understood as: "Who approves exceptions to the hotel limit in Paris?"
+A: Stays above the hotel cap require approval from your department head before
+   booking [S1].
 ```
 
 ## Results
@@ -55,7 +67,7 @@ Model: `gemini-3.5-flash-lite` with Gemini embeddings. Scores move by a few poin
 
 ```mermaid
 flowchart LR
-    Q([Question]) --> A[analyze<br/><sub>detect language,<br/>rewrite for search</sub>]
+    Q([Question]) --> A[analyze<br/><sub>detect language,<br/>resolve follow-ups,<br/>rewrite for search</sub>]
     A --> R[retrieve<br/><sub>BM25 + vectors,<br/>RRF fusion</sub>]
     R --> RR[rerank<br/><sub>LLM scores 0-10</sub>]
     RR -->|relevant passages| G[generate<br/><sub>answer with<br/>citations</sub>]
@@ -70,7 +82,7 @@ flowchart LR
 | Step | What happens |
 |---|---|
 | **Ingest** | Markdown, text and PDF files are split on headings first, then into ~900-character windows with overlap. Each chunk keeps its heading path (e.g. *Travel Policy › Hotels*), which is embedded with the text. |
-| **Analyze** | One LLM call detects the user's language, rewrites the question as an English search query, and prepares a "not found" message in the user's language. |
+| **Analyze** | One LLM call detects the user's language, turns a follow-up ("and in Paris?") into a standalone question using the last 4 turns of the conversation, rewrites it as an English search query, and prepares a "not found" message in the user's language. Every later step works on the standalone question. |
 | **Retrieve** | Dense search (Gemini embeddings in Qdrant) and BM25 keyword search run side by side. Each retriever's top hits are guaranteed a place in the 12-candidate shortlist, and the rest is filled by reciprocal-rank fusion. |
 | **Rerank** | The LLM scores each of the 12 candidates from 0 to 10. Only passages scoring 6 or more are kept (top 5). The best score is the agent's confidence. |
 | **Fallback** | If no passage clears the bar, the agent writes a different query and searches again, once by default. If that also fails, it refuses. |
@@ -118,11 +130,16 @@ To use your own documents, put `.md`, `.txt` or `.pdf` files in `data/docs` and 
 `POST /ask`
 
 ```json
-{ "question": "Who approves a purchase of 30,000 euros?" }
+{ "question": "Who approves a purchase of 30,000 euros?", "thread_id": null }
 ```
+
+Leave `thread_id` out (or `null`) to start a conversation; send the one from the reply to ask a follow-up.
 
 ```json
 {
+  "thread_id": "3f9c2a...",
+  "question": "Who approves a purchase of 30,000 euros?",
+  "standalone_question": "Who approves a purchase of 30,000 euros?",
   "answer": "For a purchase of 30,000 euros ... approval is required from both the Department head and the Finance Director [S1]. Additionally, three quotes must be obtained [S1].",
   "status": "answered",
   "language": "en",
@@ -139,18 +156,18 @@ Every response includes a step-by-step `trace` (timings, rewritten queries, rera
 ## Testing and evaluation
 
 ```bash
-uv run pytest            # 24 offline tests: chunking, fusion, agent routing, citations, API, fallback
+uv run pytest            # 28 offline tests: chunking, fusion, agent routing, citations, follow-ups, API, fallback
 uv run rag-eval          # full evaluation against the live model, writes results/
 uv run rag-eval --limit 5
 ```
 
-The agent tests drive the real LangGraph graph with a fake LLM, covering the happy path, the query-rewrite fallback, refusal when nothing relevant is found, rejection of made-up citations, and model fallback when the provider is overloaded. CI runs lint, the tests and a Docker build on every push.
+The agent tests drive the real LangGraph graph with a fake LLM, covering the happy path, the query-rewrite fallback, refusal when nothing relevant is found, rejection of made-up citations, follow-ups rewritten from the conversation (and conversations kept apart), and model fallback when the provider is overloaded. CI runs lint, the tests and a Docker build on every push.
 
 ## Project structure
 
 ```text
 src/rag/
-  agent.py          LangGraph state machine: nodes, routing, citation validation
+  agent.py          LangGraph state machine: nodes, routing, citation validation, follow-up memory
   retrieval.py      Qdrant + BM25 hybrid index, reciprocal-rank fusion
   documents.py      loaders (md/txt/pdf) and heading-aware chunking
   prompts.py        prompts and structured-output schemas for each step
@@ -166,7 +183,7 @@ tests/              offline tests with fake LLM and embedder
 
 - **Latency and quotas.** Each question makes 3–5 model calls. On the free Gemini tier that's about 5 s typically, with spikes when the API is overloaded, and full Flash models allow only ~20 requests a day, which is why the defaults use Flash-Lite. A paid tier, or moving reranking to a local cross-encoder, removes both limits.
 - **The LLM reranker** costs one model call per question. A cross-encoder such as `bge-reranker` would be cheaper at scale; the step is isolated, so it can be swapped.
-- **Single-turn**: no conversation memory yet. LangGraph checkpointers would add it.
+- **Conversation memory is in-process** (last 4 turns per conversation): it's lost on restart and not shared between server replicas. Redis or a LangGraph checkpointer on Postgres would fix both.
 - **Access control** isn't modelled. A real deployment would filter retrieval by each user's document permissions.
 
 ## License

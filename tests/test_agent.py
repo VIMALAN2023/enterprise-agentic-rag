@@ -114,3 +114,54 @@ def test_strips_invalid_citation_markers_but_keeps_valid_ones(index, settings):
     assert result["status"] == "answered"
     assert "[S7]" not in result["answer"]
     assert [c["id"] for c in result["citations"]] == ["S1"]
+
+
+def follow_up_analysis(prompt: str) -> prompts.QueryAnalysis:
+    """Rewrites "And in Paris?" using the conversation, like the real model is asked to."""
+    question = prompt.rsplit("Question: ", 1)[1].strip()
+    standalone = question
+    if "Conversation so far" in prompt and question == "And in Paris?":
+        standalone = "What is the hotel limit per night in Paris?"
+    return prompts.QueryAnalysis(
+        language="en",
+        standalone_question=standalone,
+        search_query=standalone,
+        no_answer_message="Not in the documents.",
+    )
+
+
+def test_follow_up_is_rewritten_with_the_conversation(index, settings):
+    agent, llm = make_agent(index, settings, {prompts.QueryAnalysis: follow_up_analysis})
+    first = agent.ask("What is the hotel limit per night in London?")
+    assert first["standalone_question"] == first["question"]
+    assert "Conversation so far" not in llm.calls[0][1], "a new conversation has no history"
+
+    second = agent.ask("And in Paris?", thread_id=first["thread_id"])
+    assert second["thread_id"] == first["thread_id"]
+    assert second["standalone_question"] == "What is the hotel limit per night in Paris?"
+    analyze_prompt = [p for name, p in llm.calls if name == "QueryAnalysis"][-1]
+    assert "Q: What is the hotel limit per night in London?" in analyze_prompt
+    assert "GBP 220" in analyze_prompt, "the previous answer is part of the context"
+    # Later steps work on the standalone question, not on "And in Paris?".
+    generate_prompt = [p for name, p in llm.calls if name == "GroundedAnswer"][-1]
+    assert "Question: What is the hotel limit per night in Paris?" in generate_prompt
+
+
+def test_conversations_are_kept_apart(index, settings):
+    agent, llm = make_agent(index, settings, {prompts.QueryAnalysis: follow_up_analysis})
+    agent.ask("What is the hotel limit per night in London?")
+    other = agent.ask("And in Paris?")  # no thread_id: a new conversation
+    assert other["standalone_question"] == "And in Paris?"
+    assert "Conversation so far" not in [p for n, p in llm.calls if n == "QueryAnalysis"][-1]
+
+
+def test_history_keeps_only_the_last_turns(index, settings):
+    from rag.agent import MAX_HISTORY_TURNS
+
+    agent, llm = make_agent(index, settings)
+    thread = agent.ask("Question number 0 about hotels?")["thread_id"]
+    for i in range(1, MAX_HISTORY_TURNS + 2):
+        agent.ask(f"Question number {i} about hotels?", thread_id=thread)
+    last_prompt = [p for n, p in llm.calls if n == "QueryAnalysis"][-1]
+    assert last_prompt.count("\nQ: ") == MAX_HISTORY_TURNS
+    assert "Question number 0 " not in last_prompt
