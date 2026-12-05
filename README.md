@@ -88,24 +88,30 @@ flowchart LR
 
 ## Quick start
 
-Needs Python 3.12+, [uv](https://docs.astral.sh/uv/) and a free [Gemini API key](https://aistudio.google.com).
-
-```bash
-git clone https://github.com/VIMALAN2023/enterprise-agentic-rag.git
-cd enterprise-agentic-rag
-cp .env.example .env          # then add your GOOGLE_API_KEY
-uv sync
-uv run rag-ingest             # chunk, embed and index data/docs
-uv run uvicorn rag.api:app    # open http://localhost:8000
-```
-
-Or with Docker (API + Qdrant server):
+Add a free [Gemini API key](https://aistudio.google.com): `cp .env.example .env`, then set `GOOGLE_API_KEY`.
 
 ```bash
 docker compose up --build
 ```
 
-To use your own documents, put `.md`, `.txt` or `.pdf` files in `data/docs` and run `uv run rag-ingest` again.
+Open http://localhost:8000. The documents in `data/docs` are indexed on first start.
+
+<details>
+<summary><b>Run without Docker</b></summary>
+
+<br>
+
+Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/). Qdrant runs embedded, on disk in `data/index`, so no server is needed.
+
+```bash
+uv sync
+uv run rag-ingest             # chunk, embed and index data/docs
+uv run uvicorn rag.api:app    # open http://localhost:8000
+```
+
+</details>
+
+To use your own documents, put `.md`, `.txt` or `.pdf` files in `data/docs` and run `uv run rag-ingest` again. With Docker, rebuild and re-index: `docker compose build api && docker compose run --rm api rag-ingest`, then `docker compose up`.
 
 ## API
 
