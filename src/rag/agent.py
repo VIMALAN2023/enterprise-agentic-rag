@@ -167,7 +167,9 @@ class RAGAgent:
         )
         draft = self.llm.generate_json(
             prompts.GENERATE.format(
-                question=state["standalone"], language=state["language"], passages=passages
+                question=state["standalone"],
+                language=prompts.language_name(state["language"]),
+                passages=passages,
             ),
             prompts.GroundedAnswer,
             system=prompts.SYSTEM,

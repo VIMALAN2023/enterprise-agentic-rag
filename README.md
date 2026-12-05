@@ -57,11 +57,13 @@ Measured with the evaluation suite in [`src/rag/evaluation`](src/rag/evaluation)
 | Citation accuracy | **100%** | Every citation pointed to the correct document |
 | False refusal rate | **0%** | Never said "I don't know" when the answer was in the documents |
 | Out-of-scope refusal | **100%** (4/4) | Always refused questions the documents can't answer |
-| Latency p50 / p95 | **8.2 s / 28 s** | End to end, on the rate-limited free Gemini tier |
+| Latency p50 / p95 | **11.7 s / 24 s** | End to end, on the rate-limited free Gemini tier |
 
-Model: `gemini-3.5-flash-lite` with Gemini embeddings. Scores move by a few points between runs because neither the model nor the LLM judge is fully deterministic; an earlier run scored 95% on answer accuracy, with one answer judged incomplete. Full per-question results: [`results/eval_report.md`](results/eval_report.md).
+Model: `gemini-3.5-flash-lite` with Gemini embeddings. Scores can move by a few points between runs because neither the model nor the LLM judge is fully deterministic. Full per-question results: [`results/eval_report.md`](results/eval_report.md).
 
 **A bug the evaluation caught.** One run dropped to 86%: both questions about the German car policy were refused. The cause was in fusion, not the model. Reciprocal-rank fusion rewards chunks found by *both* retrievers, and BM25 can never match an English query to a German document, so the policy's best chunk, ranked #1 by vector search, was pushed out of the 12-candidate shortlist. The fix reserves shortlist slots for each retriever's top hits (see `HybridIndex.search`), with a regression test that fails without it.
+
+**Two answer-quality fixes, also found by evaluation.** Answers were correct but incomplete: "Who approves a purchase of 30,000 euros?" named the approvers and left out the 3 quotes the same table row requires. The generation prompt now asks for every condition the passages attach to the answer. Separately, English questions about the German car policy were sometimes answered in German, copied from the source; the prompt now names the target language in words and asks for a translation. Answer accuracy went from 90% to 100%.
 
 ## How it works
 

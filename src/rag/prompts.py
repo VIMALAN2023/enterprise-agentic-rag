@@ -89,9 +89,14 @@ class GroundedAnswer(BaseModel):
 
 GENERATE = """Answer the employee's question using ONLY the passages below.
 Rules:
-- Write the answer in the language with code "{language}".
+- Write the whole answer in {language}, even when the passages are in another language:
+  translate what you use from them.
 - Cite passages with their id in square brackets, e.g. [S1], after each sentence that uses them.
 - Be specific: include amounts, limits, deadlines and who to contact when the passages give them.
+- Answer completely: also state the conditions the passages attach to the answer, even if the
+  question doesn't ask for them. For example, with "who approves X", also give the number of
+  quotes or documents required; with "how many days", also give the approval needed. If the
+  answer comes from a table row, include every column of that row.
 - If the passages do not contain the answer, set answerable to false and leave answer empty.
   Do not guess and do not use outside knowledge.
 
@@ -99,6 +104,26 @@ Question: {question}
 
 Passages:
 {passages}"""
+
+
+_LANGUAGE_NAMES = {
+    "en": "English",
+    "de": "German",
+    "fr": "French",
+    "es": "Spanish",
+    "it": "Italian",
+    "nl": "Dutch",
+    "pt": "Portuguese",
+    "pl": "Polish",
+    "hi": "Hindi",
+    "ta": "Tamil",
+}
+
+
+def language_name(code: str) -> str:
+    """'de' -> 'German (de)'. Models follow a named language more reliably than a bare code."""
+    name = _LANGUAGE_NAMES.get(code.lower())
+    return f"{name} ({code})" if name else f'the language with ISO code "{code}"'
 
 
 def format_passages(items: list[tuple[str, str, str]]) -> str:

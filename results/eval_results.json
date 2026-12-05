@@ -7,8 +7,8 @@
   "citation_accuracy": 1.0,
   "false_refusal_rate": 0.0,
   "refusal_accuracy": 1.0,
-  "latency_p50_ms": 8151,
-  "latency_p95_ms": 27533
+  "latency_p50_ms": 11721,
+  "latency_p95_ms": 23976
  },
  "rows": [
   {
@@ -18,7 +18,7 @@
     "hr-leave-policy.md"
    ],
    "status": "answered",
-   "answer": "Every full-time employee receives 25 days of paid annual leave per calendar year, in addition to the public holidays of their country of employment [S1].",
+   "answer": "Every full-time employee receives 25 days of paid annual leave per calendar year [S1]. This is in addition to the public holidays of their country of employment [S1]. For employees who join or leave during the year, the leave is received pro rata to the months worked and is rounded up to the nearest half day [S1].",
    "cited_sources": [
     "hr-leave-policy.md"
    ],
@@ -27,22 +27,22 @@
     "hr-leave-policy.md",
     "hr-leave-policy.md",
     "hr-leave-policy.md",
-    "hr-leave-policy.md",
-    "hr-leave-policy.md",
-    "hr-leave-policy.md",
     "remote-work-policy.md",
+    "hr-leave-policy.md",
+    "hr-leave-policy.md",
+    "hr-leave-policy.md",
+    "hr-leave-policy.md",
     "travel-expense-policy.md",
-    "hr-leave-policy.md",
-    "hr-leave-policy.md",
-    "remote-work-policy.md"
+    "remote-work-policy.md",
+    "hr-leave-policy.md"
    ],
    "context_sources": [
     "hr-leave-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 27533,
+   "latency_ms": 15761,
    "correct": true,
-   "judge_reason": "The answer correctly states the exact number of annual leave days (25 days) and includes the detail about public holidays as mentioned in the reference."
+   "judge_reason": "The answer accurately states the core fact of 25 days of paid annual leave per year plus public holidays, and includes additional correct details without contradiction."
   },
   {
    "id": "leave-02",
@@ -51,7 +51,7 @@
     "hr-leave-policy.md"
    ],
    "status": "answered",
-   "answer": "Carried-over leave days must be used by 31 March [S1]. Any carried-over days not used by this deadline are lost [S1].",
+   "answer": "Carried-over leave days must be used by 31 March [S1]. Any carried-over days not used by that deadline are lost [S1].",
    "cited_sources": [
     "hr-leave-policy.md"
    ],
@@ -63,19 +63,19 @@
     "hr-leave-policy.md",
     "hr-leave-policy.md",
     "hr-leave-policy.md",
+    "hr-leave-policy.md",
+    "hr-leave-policy.md",
     "remote-work-policy.md",
-    "hr-leave-policy.md",
     "travel-expense-policy.md",
-    "hr-leave-policy.md",
-    "remote-work-policy.md"
+    "hr-leave-policy.md"
    ],
    "context_sources": [
     "hr-leave-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 5267,
+   "latency_ms": 14987,
    "correct": true,
-   "judge_reason": "The answer correctly states that carried-over leave days must be used by 31 March and that unused days will be lost, matching the key facts of the reference."
+   "judge_reason": "The answer correctly identifies the 31 March deadline and the consequence that unused days are lost, matching the key facts of the reference."
   },
   {
    "id": "leave-03",
@@ -84,7 +84,7 @@
     "hr-leave-policy.md"
    ],
    "status": "answered",
-   "answer": "The primary caregiver of a new child receives 26 weeks of fully paid parental leave [S1]. This leave can start up to 4 weeks before the expected due date and must be taken within 12 months of the child's arrival [S1].",
+   "answer": "The primary caregiver of a new child, whether through birth, adoption, or surrogacy, is entitled to 26 weeks of fully paid parental leave [S1]. This leave may commence up to 4 weeks prior to the expected due date and must be completed within 12 months following the child's arrival [S1].",
    "cited_sources": [
     "hr-leave-policy.md"
    ],
@@ -106,9 +106,9 @@
     "hr-leave-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 4946,
+   "latency_ms": 11828,
    "correct": true,
-   "judge_reason": "The answer correctly states the key fact of 26 weeks of fully paid parental leave for the primary caregiver, matching the reference."
+   "judge_reason": "The answer correctly identifies the 26 weeks of fully paid parental leave and provides additional relevant context without contradicting the reference."
   },
   {
    "id": "leave-04",
@@ -117,7 +117,7 @@
     "hr-leave-policy.md"
    ],
    "status": "answered",
-   "answer": "A medical certificate is required for absences of more than 3 consecutive working days [S1].",
+   "answer": "You are required to provide a medical certificate if your sick leave absence exceeds 3 consecutive working days [S1].",
    "cited_sources": [
     "hr-leave-policy.md"
    ],
@@ -127,21 +127,21 @@
     "hr-leave-policy.md",
     "hr-leave-policy.md",
     "hr-leave-policy.md",
-    "remote-work-policy.md",
-    "remote-work-policy.md",
-    "travel-expense-policy.md",
-    "travel-expense-policy.md",
-    "travel-expense-policy.md",
     "hr-leave-policy.md",
-    "hr-leave-policy.md"
+    "hr-leave-policy.md",
+    "hr-leave-policy.md",
+    "hr-leave-policy.md",
+    "hr-leave-policy.md",
+    "remote-work-policy.md",
+    "remote-work-policy.md"
    ],
    "context_sources": [
     "hr-leave-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 5482,
+   "latency_ms": 10466,
    "correct": true,
-   "judge_reason": "The answer accurately states that a medical certificate is required after more than 3 consecutive working days, which matches the reference."
+   "judge_reason": "The answer accurately conveys the requirement of providing a medical certificate for absences exceeding 3 consecutive working days, matching the reference."
   },
   {
    "id": "travel-01",
@@ -150,7 +150,7 @@
     "travel-expense-policy.md"
    ],
    "status": "answered",
-   "answer": "The maximum nightly hotel rate for London, including taxes and excluding breakfast, is GBP 220 [S1].",
+   "answer": "The maximum nightly rate for a hotel in London is GBP 220, which includes taxes but excludes breakfast [S1]. All hotels must be booked through TripDesk [S1]. If you wish to stay at a hotel that exceeds this cap, you must obtain approval from your department head before booking [S1].",
    "cited_sources": [
     "travel-expense-policy.md"
    ],
@@ -158,23 +158,23 @@
     "travel-expense-policy.md",
     "travel-expense-policy.md",
     "travel-expense-policy.md",
-    "remote-work-policy.md",
-    "hr-leave-policy.md",
-    "remote-work-policy.md",
-    "remote-work-policy.md",
-    "hr-leave-policy.md",
-    "hr-leave-policy.md",
+    "travel-expense-policy.md",
+    "travel-expense-policy.md",
+    "travel-expense-policy.md",
     "hr-leave-policy.md",
     "travel-expense-policy.md",
-    "travel-expense-policy.md"
+    "travel-expense-policy.md",
+    "travel-expense-policy.md",
+    "hr-leave-policy.md",
+    "remote-work-policy.md"
    ],
    "context_sources": [
     "travel-expense-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 5036,
+   "latency_ms": 16348,
    "correct": true,
-   "judge_reason": "The answer correctly identifies the hotel limit for London as GBP 220 per night, including taxes and excluding breakfast, matching the reference completely."
+   "judge_reason": "The answer correctly identifies the GBP 220 limit, the inclusion of taxes, and the exclusion of breakfast, while providing additional relevant policy details."
   },
   {
    "id": "travel-02",
@@ -183,7 +183,7 @@
     "travel-expense-policy.md"
    ],
    "status": "answered",
-   "answer": "Yes, you can fly business class, but it requires written approval from a Vice President before booking [S1].",
+   "answer": "You may fly business class to Singapore, provided you obtain written approval from a Vice President before booking your flight [S1].",
    "cited_sources": [
     "travel-expense-policy.md"
    ],
@@ -197,17 +197,17 @@
     "travel-expense-policy.md",
     "travel-expense-policy.md",
     "travel-expense-policy.md",
-    "remote-work-policy.md",
     "procurement-policy.md",
+    "remote-work-policy.md",
     "hr-leave-policy.md"
    ],
    "context_sources": [
     "travel-expense-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 6084,
+   "latency_ms": 11074,
    "correct": true,
-   "judge_reason": "The answer correctly states the key fact that business class requires written approval from a Vice President."
+   "judge_reason": "The answer correctly identifies the requirement for written approval from a Vice President, which is the key constraint for business class travel."
   },
   {
    "id": "travel-03",
@@ -216,7 +216,7 @@
     "travel-expense-policy.md"
    ],
    "status": "answered",
-   "answer": "You must submit your expenses in SpendWise within 30 days of the end of the trip [S1]. Please note that any claims submitted more than 90 days after the expense will be rejected [S1].",
+   "answer": "You must submit your expenses in SpendWise within 30 days of the end of your trip [S1]. Please note that any claims submitted more than 90 days after the expense occurs will be rejected [S1].",
    "cited_sources": [
     "travel-expense-policy.md"
    ],
@@ -230,17 +230,17 @@
     "travel-expense-policy.md",
     "travel-expense-policy.md",
     "travel-expense-policy.md",
+    "procurement-policy.md",
     "hr-leave-policy.md",
-    "remote-work-policy.md",
     "remote-work-policy.md"
    ],
    "context_sources": [
     "travel-expense-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 19036,
+   "latency_ms": 10149,
    "correct": true,
-   "judge_reason": "The answer correctly captures both the 30-day submission window in SpendWise and the 90-day rejection limit from the reference."
+   "judge_reason": "The answer correctly identifies the 30-day submission window and the 90-day rejection policy mentioned in the reference."
   },
   {
    "id": "travel-04",
@@ -257,23 +257,23 @@
     "travel-expense-policy.md",
     "travel-expense-policy.md",
     "travel-expense-policy.md",
-    "travel-expense-policy.md",
-    "travel-expense-policy.md",
-    "travel-expense-policy.md",
-    "travel-expense-policy.md",
-    "travel-expense-policy.md",
-    "travel-expense-policy.md",
-    "dienstwagen-richtlinie.md",
     "it-helpdesk-faq.md",
-    "it-security-policy.md"
+    "dienstwagen-richtlinie.md",
+    "travel-expense-policy.md",
+    "it-security-policy.md",
+    "dienstwagen-richtlinie.md",
+    "dienstwagen-richtlinie.md",
+    "it-security-policy.md",
+    "travel-expense-policy.md",
+    "dienstwagen-richtlinie.md"
    ],
    "context_sources": [
     "travel-expense-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 8645,
+   "latency_ms": 10242,
    "correct": true,
-   "judge_reason": "The answer correctly states the mileage rate of EUR 0.30 per kilometre as specified in the reference, and provides additional accurate context without contradiction."
+   "judge_reason": "The answer correctly identifies the mileage rate of EUR 0.30 per kilometre and provides additional relevant context without contradicting the reference."
   },
   {
    "id": "proc-01",
@@ -282,7 +282,7 @@
     "procurement-policy.md"
    ],
    "status": "answered",
-   "answer": "A purchase of 30,000 euros requires approval from both the department head and the Finance Director [S1].",
+   "answer": "For a purchase of 30,000 euros, approval is required from both the Department head and the Finance Director [S1]. This purchase also requires 3 quotes [S1].",
    "cited_sources": [
     "procurement-policy.md"
    ],
@@ -291,22 +291,22 @@
     "procurement-policy.md",
     "procurement-policy.md",
     "procurement-policy.md",
-    "travel-expense-policy.md",
     "procurement-policy.md",
-    "procurement-policy.md",
-    "travel-expense-policy.md",
     "remote-work-policy.md",
     "travel-expense-policy.md",
-    "hr-leave-policy.md",
-    "procurement-policy.md"
+    "procurement-policy.md",
+    "travel-expense-policy.md",
+    "travel-expense-policy.md",
+    "procurement-policy.md",
+    "it-helpdesk-faq.md"
    ],
    "context_sources": [
     "procurement-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 10660,
+   "latency_ms": 10986,
    "correct": true,
-   "judge_reason": "The answer correctly identifies the required approvers (department head and Finance Director) for a purchase of 30,000 euros, matching the reference facts."
+   "judge_reason": "The answer correctly identifies both required approvers (Department head and Finance Director) and the requirement for 3 quotes, matching the reference answer."
   },
   {
    "id": "proc-02",
@@ -315,7 +315,7 @@
     "procurement-policy.md"
    ],
    "status": "answered",
-   "answer": "Invoices that do not reference an approved purchase order are returned to the supplier unpaid [S1].",
+   "answer": "Invoices that do not reference an approved purchase order are returned to the supplier unpaid [S1]. If a retrospective purchase order is raised after goods or services have been received, it requires approval from the Finance Director [S1].",
    "cited_sources": [
     "procurement-policy.md"
    ],
@@ -326,20 +326,20 @@
     "procurement-policy.md",
     "procurement-policy.md",
     "procurement-policy.md",
-    "procurement-policy.md",
     "travel-expense-policy.md",
-    "it-security-policy.md",
     "remote-work-policy.md",
     "it-security-policy.md",
+    "travel-expense-policy.md",
+    "procurement-policy.md",
     "it-helpdesk-faq.md"
    ],
    "context_sources": [
     "procurement-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 5349,
+   "latency_ms": 13137,
    "correct": true,
-   "judge_reason": "The answer accurately captures the key fact that invoices without a purchase order are returned to the supplier unpaid."
+   "judge_reason": "The answer correctly identifies that invoices without a PO are returned unpaid, and it provides additional relevant context regarding retrospective POs without contradicting the reference."
   },
   {
    "id": "sec-01",
@@ -348,7 +348,7 @@
     "it-security-policy.md"
    ],
    "status": "answered",
-   "answer": "You must report a lost or stolen laptop to the IT Service Desk immediately and no later than 1 hour after you notice it [S1].",
+   "answer": "You must report a lost or stolen laptop to the IT Service Desk immediately, and no later than 1 hour after you notice it [S1]. This timeframe is required so that the device can be locked and wiped remotely [S1].",
    "cited_sources": [
     "it-security-policy.md"
    ],
@@ -358,21 +358,21 @@
     "it-security-policy.md",
     "remote-work-policy.md",
     "hr-leave-policy.md",
-    "remote-work-policy.md",
     "it-security-policy.md",
-    "it-helpdesk-faq.md",
-    "travel-expense-policy.md",
-    "dienstwagen-richtlinie.md",
     "remote-work-policy.md",
-    "hr-leave-policy.md"
+    "hr-leave-policy.md",
+    "it-security-policy.md",
+    "travel-expense-policy.md",
+    "it-helpdesk-faq.md",
+    "it-security-policy.md"
    ],
    "context_sources": [
     "it-security-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 15752,
+   "latency_ms": 11455,
    "correct": true,
-   "judge_reason": "The answer accurately captures the key facts from the reference, specifying both immediate reporting and the 1-hour time limit to the IT Service Desk."
+   "judge_reason": "The answer correctly identifies the requirement to report the lost laptop immediately and within the 1-hour limit to the IT Service Desk, while also providing relevant context."
   },
   {
    "id": "sec-02",
@@ -381,7 +381,7 @@
     "it-security-policy.md"
    ],
    "status": "answered",
-   "answer": "Customer contracts are classified as Confidential information [S2]. Confidential and Restricted information must never be entered into public or unapproved AI tools [S1].",
+   "answer": "No, you must not paste customer contracts into a public AI chatbot [S1]. Customer contracts are classified as Confidential information, and Confidential information must never be entered into public or unapproved AI tools [S1][S2].",
    "cited_sources": [
     "it-security-policy.md",
     "it-security-policy.md"
@@ -390,24 +390,24 @@
     "it-security-policy.md",
     "it-security-policy.md",
     "procurement-policy.md",
-    "procurement-policy.md",
-    "it-security-policy.md",
-    "procurement-policy.md",
-    "procurement-policy.md",
     "hr-leave-policy.md",
     "procurement-policy.md",
-    "remote-work-policy.md",
+    "procurement-policy.md",
     "it-security-policy.md",
-    "it-security-policy.md"
+    "procurement-policy.md",
+    "procurement-policy.md",
+    "remote-work-policy.md",
+    "procurement-policy.md",
+    "remote-work-policy.md"
    ],
    "context_sources": [
     "it-security-policy.md",
     "it-security-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 12016,
+   "latency_ms": 11144,
    "correct": true,
-   "judge_reason": "The answer correctly states that customer contracts are confidential and must not be entered into public or unapproved AI tools, perfectly matching the reference."
+   "judge_reason": "The answer correctly identifies that customer contracts cannot be pasted into public AI chatbots and explains that this is because they are Confidential information, which is prohibited from being entered into such tools."
   },
   {
    "id": "it-01",
@@ -416,7 +416,7 @@
     "it-helpdesk-faq.md"
    ],
    "status": "answered",
-   "answer": "Laptops are replaced every 4 years, or sooner if they fail and cannot be repaired economically [S1].",
+   "answer": "Laptops are replaced every 4 years, or earlier if they fail and cannot be repaired economically [S1]. Engineers working with CAD or simulation may request a workstation-class laptop, provided they have their manager's approval [S1].",
    "cited_sources": [
     "it-helpdesk-faq.md"
    ],
@@ -427,20 +427,20 @@
     "remote-work-policy.md",
     "procurement-policy.md",
     "hr-leave-policy.md",
-    "procurement-policy.md",
     "travel-expense-policy.md",
-    "it-security-policy.md",
     "remote-work-policy.md",
     "procurement-policy.md",
-    "it-security-policy.md"
+    "it-security-policy.md",
+    "procurement-policy.md",
+    "it-helpdesk-faq.md"
    ],
    "context_sources": [
     "it-helpdesk-faq.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 8151,
+   "latency_ms": 11007,
    "correct": true,
-   "judge_reason": "The answer accurately reflects the 4-year replacement cycle and the condition regarding economic repairability mentioned in the reference."
+   "judge_reason": "The answer includes the core policy of a 4-year replacement cycle and the condition for earlier replacement due to economic repairability, while also providing additional relevant context."
   },
   {
    "id": "remote-01",
@@ -449,7 +449,7 @@
     "remote-work-policy.md"
    ],
    "status": "answered",
-   "answer": "Employees in office-based roles may work remotely up to 3 days per week [S1].",
+   "answer": "Employees in office-based roles are permitted to work remotely for up to 3 days per week, provided they are in the office for at least 2 days per week [S1]. Shared office days must be agreed upon with your manager [S1]. Please note that roles in labs, manufacturing, and field service are exempt from this and must follow their team's specific site schedule instead [S1].",
    "cited_sources": [
     "remote-work-policy.md"
    ],
@@ -461,9 +461,9 @@
     "remote-work-policy.md",
     "remote-work-policy.md",
     "remote-work-policy.md",
-    "hr-leave-policy.md",
-    "hr-leave-policy.md",
     "travel-expense-policy.md",
+    "hr-leave-policy.md",
+    "hr-leave-policy.md",
     "hr-leave-policy.md",
     "hr-leave-policy.md"
    ],
@@ -471,9 +471,9 @@
     "remote-work-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 4430,
+   "latency_ms": 11863,
    "correct": true,
-   "judge_reason": "The answer correctly states the remote work limit of up to 3 days per week, which matches the key fact in the reference."
+   "judge_reason": "The answer correctly identifies the 3-day remote limit and the 2-day office requirement, while providing helpful additional context regarding role exemptions and manager approval."
   },
   {
    "id": "remote-02",
@@ -482,7 +482,7 @@
     "remote-work-policy.md"
    ],
    "status": "answered",
-   "answer": "You can work from another country for up to 20 working days per calendar year, provided you get prior approval from your manager and the People Team [S1].",
+   "answer": "You may work from another country for up to 20 working days per calendar year [S1]. To do this, you must obtain prior approval from your manager and the People Team [S1]. Requests must be submitted in PeopleHub at least 2 weeks in advance to allow the company to verify tax, social-security, and immigration regulations [S1]. Please note that working from a country under sanctions is strictly prohibited [S1].",
    "cited_sources": [
     "remote-work-policy.md"
    ],
@@ -490,23 +490,23 @@
     "remote-work-policy.md",
     "remote-work-policy.md",
     "remote-work-policy.md",
-    "hr-leave-policy.md",
+    "remote-work-policy.md",
     "remote-work-policy.md",
     "hr-leave-policy.md",
     "remote-work-policy.md",
     "travel-expense-policy.md",
-    "hr-leave-policy.md",
-    "hr-leave-policy.md",
     "remote-work-policy.md",
-    "travel-expense-policy.md"
+    "hr-leave-policy.md",
+    "hr-leave-policy.md",
+    "hr-leave-policy.md"
    ],
    "context_sources": [
     "remote-work-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 5417,
+   "latency_ms": 11721,
    "correct": true,
-   "judge_reason": "The answer accurately captures the 20 working days per calendar year limit and the required approvals from the manager and People Team as stated in the reference."
+   "judge_reason": "The answer correctly identifies the 20-day limit and the requirement for manager and People Team approval, while providing additional helpful context."
   },
   {
    "id": "ml-fr-01",
@@ -515,7 +515,7 @@
     "remote-work-policy.md"
    ],
    "status": "answered",
-   "answer": "Les employés occupant des postes de bureau peuvent travailler à distance jusqu'à 3 jours par semaine et sont attendus au bureau au moins 2 jours par semaine [S1].",
+   "answer": "Les employés occupant des postes basés au bureau peuvent travailler à distance jusqu'à 3 jours par semaine et doivent être présents au bureau au moins 2 jours par semaine [S1]. Les équipes doivent convenir de leurs jours de présence au bureau avec leur responsable [S1]. Les rôles dans les laboratoires, la fabrication et le service sur le terrain suivent le calendrier du site de leur équipe [S1].",
    "cited_sources": [
     "remote-work-policy.md"
    ],
@@ -537,9 +537,9 @@
     "remote-work-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 6059,
+   "latency_ms": 10717,
    "correct": true,
-   "judge_reason": "The answer correctly states the key facts from the reference, including up to 3 days of remote work per week and at least 2 days at the office."
+   "judge_reason": "L'assistant mentionne correctement la limite de 3 jours de télétravail et l'obligation de présence au bureau d'au moins 2 jours, tout en ajoutant des détails contextuels pertinents."
   },
   {
    "id": "ml-es-01",
@@ -548,7 +548,7 @@
     "travel-expense-policy.md"
    ],
    "status": "answered",
-   "answer": "Para viajes internacionales, la dieta diaria (per diem) es de 60 EUR por día completo [S1]. Los días de viaje con salida después de las 12:00 o regreso antes de las 12:00 cuentan como medio día [S1].",
+   "answer": "La dieta diaria (per diem) para viajes internacionales es de 60 EUR por día completo [S1]. Los días de viaje con salida después de las 12:00 o regreso antes de las 12:00 cuentan como medios días [S1]. El alcohol no es reembolsable, a menos que se trate de entretenimiento a clientes aprobado previamente por un jefe de departamento [S1].",
    "cited_sources": [
     "travel-expense-policy.md"
    ],
@@ -556,23 +556,23 @@
     "travel-expense-policy.md",
     "travel-expense-policy.md",
     "travel-expense-policy.md",
+    "remote-work-policy.md",
+    "travel-expense-policy.md",
+    "travel-expense-policy.md",
     "travel-expense-policy.md",
     "travel-expense-policy.md",
     "travel-expense-policy.md",
     "travel-expense-policy.md",
     "remote-work-policy.md",
-    "travel-expense-policy.md",
-    "travel-expense-policy.md",
-    "remote-work-policy.md",
-    "remote-work-policy.md"
+    "hr-leave-policy.md"
    ],
    "context_sources": [
     "travel-expense-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 29976,
+   "latency_ms": 10788,
    "correct": true,
-   "judge_reason": "La respuesta incluye el monto correcto de 60 EUR por día completo y añade información adicional válida sobre el cálculo de medios días que no contradice la referencia."
+   "judge_reason": "La respuesta incluye el dato clave de 60 EUR por día completo y añade información adicional correcta que no contradice la referencia."
   },
   {
    "id": "ml-hi-01",
@@ -581,7 +581,7 @@
     "hr-leave-policy.md"
    ],
    "status": "answered",
-   "answer": "नए बच्चे के जन्म पर दूसरे अभिभावक (सेकेंडरी केयरगिवर) को 6 सप्ताह की पूरी तरह से भुगतान की जाने वाली छुट्टी मिलती है [S1]। यह छुट्टी बच्चे के आने के 12 महीने के भीतर अधिकतम तीन खंडों में ली जा सकती है [S1]।",
+   "answer": "नए बच्चे के जन्म पर दूसरे अभिभावक (secondary caregiver) को 6 सप्ताह की पूर्ण सवेतन छुट्टी मिलती है [S1]। यह छुट्टी बच्चे के आने के 12 महीनों के भीतर अधिकतम तीन ब्लॉकों में ली जा सकती है [S1]।",
    "cited_sources": [
     "hr-leave-policy.md"
    ],
@@ -603,9 +603,9 @@
     "hr-leave-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 8286,
+   "latency_ms": 12128,
    "correct": true,
-   "judge_reason": "उत्तर में संदर्भ के सभी मुख्य तथ्य (6 सप्ताह की पूर्ण वेतन वाली छुट्टी) शामिल हैं और कोई विरोधाभास नहीं है।"
+   "judge_reason": "The answer correctly identifies the 6 weeks of fully paid leave for the secondary caregiver and includes additional relevant details without contradicting the reference."
   },
   {
    "id": "ml-ta-01",
@@ -614,31 +614,31 @@
     "it-security-policy.md"
    ],
    "status": "answered",
-   "answer": "பாஸ்வேர்டு குறைந்தபட்சம் 14 எழுத்துகள் இருக்க வேண்டும் [S1].",
+   "answer": "கடவுச்சொற்கள் (passwords) குறைந்தபட்சம் 14 எழுத்துகள் நீளம் கொண்டதாக இருக்க வேண்டும் [S1]. மேலும், அவற்றை வெவ்வேறு அமைப்புகளில் மீண்டும் பயன்படுத்தக்கூடாது [S1].",
    "cited_sources": [
     "it-security-policy.md"
    ],
    "retrieved_sources": [
     "it-security-policy.md",
-    "it-security-policy.md",
     "it-helpdesk-faq.md",
     "it-security-policy.md",
-    "procurement-policy.md",
-    "remote-work-policy.md",
-    "hr-leave-policy.md",
-    "travel-expense-policy.md",
-    "procurement-policy.md",
-    "procurement-policy.md",
     "it-security-policy.md",
-    "it-security-policy.md"
+    "it-security-policy.md",
+    "it-security-policy.md",
+    "it-security-policy.md",
+    "procurement-policy.md",
+    "procurement-policy.md",
+    "procurement-policy.md",
+    "procurement-policy.md",
+    "it-helpdesk-faq.md"
    ],
    "context_sources": [
     "it-security-policy.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 5069,
+   "latency_ms": 17573,
    "correct": true,
-   "judge_reason": "The answer correctly states the minimum requirement of 14 characters for the password, matching the reference answer."
+   "judge_reason": "The answer correctly identifies the minimum requirement of 14 characters as specified in the reference and includes additional relevant security advice."
   },
   {
    "id": "ml-de-01",
@@ -647,31 +647,31 @@
     "dienstwagen-richtlinie.md"
    ],
    "status": "answered",
-   "answer": "Für reine Elektrofahrzeuge gilt ein Bruttolistenpreis von höchstens 55.000 Euro [S1].",
+   "answer": "Für reine Elektrofahrzeuge gilt eine Obergrenze beim Bruttolistenpreis von 55.000 Euro [S1]. Sollte die Sonderausstattung diesen Preis übersteigen, kann das Fahrzeug dennoch gewählt werden, sofern eine monatliche Zuzahlung geleistet wird [S1].",
    "cited_sources": [
     "dienstwagen-richtlinie.md"
    ],
    "retrieved_sources": [
-    "dienstwagen-richtlinie.md",
-    "dienstwagen-richtlinie.md",
-    "travel-expense-policy.md",
     "procurement-policy.md",
     "travel-expense-policy.md",
     "procurement-policy.md",
+    "travel-expense-policy.md",
     "remote-work-policy.md",
-    "travel-expense-policy.md",
     "procurement-policy.md",
     "dienstwagen-richtlinie.md",
     "dienstwagen-richtlinie.md",
-    "hr-leave-policy.md"
+    "procurement-policy.md",
+    "hr-leave-policy.md",
+    "dienstwagen-richtlinie.md",
+    "it-security-policy.md"
    ],
    "context_sources": [
     "dienstwagen-richtlinie.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 7825,
+   "latency_ms": 11055,
    "correct": true,
-   "judge_reason": "Die Antwort enthält alle Kernfakten der Referenz (Bruttolistenpreis von höchstens 55.000 Euro für reine Elektrofahrzeuge) und gibt diese sachlich korrekt und ohne Widersprüche wieder."
+   "judge_reason": "Die Antwort enthält den korrekten Bruttolistenpreis von 55.000 Euro für reine Elektrofahrzeuge und ergänzt hilfreiche, nicht widersprüchliche Details zur Sonderausstattung."
   },
   {
    "id": "xl-01",
@@ -680,14 +680,14 @@
     "dienstwagen-richtlinie.md"
    ],
    "status": "answered",
-   "answer": "The maximum list price for a pure electric company car in Germany is 55,000 euros [S1].",
+   "answer": "The maximum list price for a pure electric company car in Germany is 55,000 Euros [S1]. If the vehicle's optional equipment exceeds this price limit, it may still be selected provided that the employee makes a monthly co-payment [S1].",
    "cited_sources": [
     "dienstwagen-richtlinie.md"
    ],
    "retrieved_sources": [
     "travel-expense-policy.md",
-    "procurement-policy.md",
     "travel-expense-policy.md",
+    "procurement-policy.md",
     "travel-expense-policy.md",
     "remote-work-policy.md",
     "procurement-policy.md",
@@ -702,109 +702,109 @@
     "dienstwagen-richtlinie.md"
    ],
    "retrieval_attempts": 1,
-   "latency_ms": 15032,
+   "latency_ms": 11553,
    "correct": true,
-   "judge_reason": "The answer correctly states the maximum gross list price of 55,000 euros for a fully electric company car in Germany, matching the reference."
+   "judge_reason": "The answer correctly identifies the 55,000 Euro limit for fully electric cars and provides accurate additional context regarding co-payments."
   },
   {
    "id": "oos-01",
    "question": "What is the CEO's salary?",
    "expected_sources": [],
    "status": "no_answer",
-   "answer": "The documents do not contain this information, please contact HR for assistance.",
+   "answer": "The company documents do not contain information regarding executive salaries; please contact the Finance department for further assistance.",
    "cited_sources": [],
    "retrieved_sources": [
+    "it-security-policy.md",
     "procurement-policy.md",
-    "hr-leave-policy.md",
-    "hr-leave-policy.md",
-    "remote-work-policy.md",
-    "hr-leave-policy.md",
-    "hr-leave-policy.md",
+    "procurement-policy.md",
+    "procurement-policy.md",
+    "it-security-policy.md",
+    "travel-expense-policy.md",
+    "it-security-policy.md",
+    "procurement-policy.md",
     "remote-work-policy.md",
     "travel-expense-policy.md",
-    "hr-leave-policy.md",
     "remote-work-policy.md",
-    "travel-expense-policy.md",
-    "procurement-policy.md"
+    "hr-leave-policy.md"
    ],
    "context_sources": [],
    "retrieval_attempts": 2,
-   "latency_ms": 14089
+   "latency_ms": 16600
   },
   {
    "id": "oos-02",
    "question": "What will Northwind Robotics' revenue be next year?",
    "expected_sources": [],
    "status": "no_answer",
-   "answer": "The provided documents do not contain information regarding future revenue projections; please contact the Finance department for this inquiry.",
+   "answer": "I am sorry, but the company documents do not contain information regarding future revenue projections; please contact the Finance department for this inquiry.",
    "cited_sources": [],
    "retrieved_sources": [
+    "travel-expense-policy.md",
+    "remote-work-policy.md",
     "it-helpdesk-faq.md",
+    "remote-work-policy.md",
+    "travel-expense-policy.md",
     "procurement-policy.md",
     "it-security-policy.md",
     "procurement-policy.md",
-    "travel-expense-policy.md",
-    "remote-work-policy.md",
-    "remote-work-policy.md",
-    "travel-expense-policy.md",
-    "hr-leave-policy.md",
     "dienstwagen-richtlinie.md",
     "hr-leave-policy.md",
+    "it-security-policy.md",
     "procurement-policy.md"
    ],
    "context_sources": [],
    "retrieval_attempts": 2,
-   "latency_ms": 11004
+   "latency_ms": 23976
   },
   {
    "id": "oos-03",
    "question": "Does the company offer a gym membership?",
    "expected_sources": [],
    "status": "no_answer",
-   "answer": "The documents do not contain this information, so please contact HR for assistance.",
+   "answer": "I am sorry, but the company documents do not contain information regarding gym memberships; please contact HR for further assistance.",
    "cited_sources": [],
    "retrieved_sources": [
-    "remote-work-policy.md",
+    "hr-leave-policy.md",
+    "hr-leave-policy.md",
     "remote-work-policy.md",
     "remote-work-policy.md",
     "hr-leave-policy.md",
     "travel-expense-policy.md",
     "remote-work-policy.md",
-    "remote-work-policy.md",
-    "travel-expense-policy.md",
-    "procurement-policy.md",
+    "hr-leave-policy.md",
+    "dienstwagen-richtlinie.md",
     "travel-expense-policy.md",
     "hr-leave-policy.md",
-    "remote-work-policy.md"
+    "it-helpdesk-faq.md"
    ],
    "context_sources": [],
    "retrieval_attempts": 2,
-   "latency_ms": 7503
+   "latency_ms": 15219
   },
   {
    "id": "oos-04",
    "question": "What is the dress code at the office?",
    "expected_sources": [],
    "status": "no_answer",
-   "answer": "The documents do not contain this information, so please contact HR for further assistance.",
+   "answer": "I am sorry, but the company documents do not contain information regarding the office dress code; please contact HR for further assistance.",
    "cited_sources": [],
    "retrieved_sources": [
     "it-security-policy.md",
     "hr-leave-policy.md",
-    "remote-work-policy.md",
-    "remote-work-policy.md",
-    "it-security-policy.md",
-    "remote-work-policy.md",
-    "it-security-policy.md",
-    "hr-leave-policy.md",
-    "hr-leave-policy.md",
-    "remote-work-policy.md",
     "it-helpdesk-faq.md",
-    "travel-expense-policy.md"
+    "it-security-policy.md",
+    "remote-work-policy.md",
+    "hr-leave-policy.md",
+    "travel-expense-policy.md",
+    "hr-leave-policy.md",
+    "it-security-policy.md",
+    "remote-work-policy.md",
+    "procurement-policy.md",
+    "remote-work-policy.md"
    ],
    "context_sources": [],
    "retrieval_attempts": 2,
-   "latency_ms": 10714
+   "latency_ms": 25038
   }
  ]
 }
